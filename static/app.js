@@ -399,14 +399,23 @@ document.addEventListener("DOMContentLoaded", () => {
             resultBox.textContent = `Simulation Started:\n${JSON.stringify(data, null, 2)}`;
 
             if (data.run_id) {
-                resultBox.textContent += `\n\nRun ID: ${data.run_id}\nPolling truth data in 15 seconds...`;
-                setTimeout(async () => {
-                    const truthRes = await fetch(`/api/simulate/${data.run_id}/truth`);
-                    if (truthRes.ok) {
-                        const truthData = await truthRes.json();
-                        resultBox.textContent += `\n\nTruth Verification:\n${JSON.stringify(truthData, null, 2)}`;
+                resultBox.textContent += `\n\nRun ID: ${data.run_id}\nWaiting for simulation to complete...`;
+                const runId = data.run_id;
+                let pollInterval = setInterval(async () => {
+                    try {
+                        const truthRes = await fetch(`/api/simulate/${runId}/truth`);
+                        if (truthRes.ok) {
+                            const truthData = await truthRes.json();
+                            const status = truthData.truth ? truthData.truth.status : "unknown";
+                            resultBox.textContent = `Simulation Run: ${runId} (Status: ${status})\n\n` + JSON.stringify(truthData, null, 2);
+                            if (status === "complete" || status === "failed") {
+                                clearInterval(pollInterval);
+                            }
+                        }
+                    } catch (err) {
+                        console.error("Error polling simulation truth:", err);
                     }
-                }, 15000);
+                }, 3000);
             }
         } catch (e) {
             resultBox.textContent = `Simulation failed: ${e.message}`;
