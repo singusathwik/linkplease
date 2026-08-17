@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkPlease — Creator DM Automation Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation -->
+        <header class="navbar">
+            <div class="brand">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>LinkPlease</h1>
+                    <span class="badge live-badge"><span class="pulse"></span> Engine Active</span>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <button class="btn btn-outline" id="btn-open-settings">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    API Config
+                </button>
+                <button class="btn btn-primary" id="btn-open-simulate">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    Run Simulation
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Stats Overview -->
+        <section class="stats-grid">
+            <div class="stat-card stat-sent">
+                <div class="stat-icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"></path><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Confirmed Delivered</span>
+                    <h2 class="stat-value" id="stat-sent">0</h2>
+                    <span class="stat-sub">Reconciled terminal delivery</span>
+                </div>
+            </div>
+
+            <div class="stat-card stat-queued">
+                <div class="stat-icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Queued / In Flight</span>
+                    <h2 class="stat-value" id="stat-queued">0</h2>
+                    <span class="stat-sub">Rate-limited queue + polling</span>
+                </div>
+            </div>
+
+            <div class="stat-card stat-duplicates">
+                <div class="stat-icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Duplicates Blocked</span>
+                    <h2 class="stat-value" id="stat-duplicates">0</h2>
+                    <span class="stat-sub">Single DM per user/rule + idempotency</span>
+                </div>
+            </div>
+
+            <div class="stat-card stat-failed">
+                <div class="stat-icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Terminal Failures</span>
+                    <h2 class="stat-value" id="stat-failed">0</h2>
+                    <span class="stat-sub">Gave up after max 8 retries</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Layout -->
+        <main class="dashboard-grid">
+            <!-- Left Column: Rules & Test Sandbox -->
+            <div class="col-left">
+                <!-- Rule Management Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Automation Rules</h3>
+                            <p class="card-subtitle">Match incoming comment keywords and trigger automated DMs</p>
+                        </div>
+                        <span class="badge" id="rules-count-badge">0 Active</span>
+                    </div>
+                    
+                    <form id="create-rule-form" class="rule-form">
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label for="rule-keyword">Keyword</label>
+                                <input type="text" id="rule-keyword" placeholder="e.g. PRICE" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="rule-message">DM Response Message</label>
+                            <textarea id="rule-message" rows="2" placeholder="e.g. Hey! Here's the complete pricing link: https://link.me/pricing" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            Create Rule
+                        </button>
+                    </form>
+
+                    <div class="rules-list" id="rules-list-container">
+                        <div class="empty-state">No rules created yet. Add one above!</div>
+                    </div>
+                </div>
+
+                <!-- Webhook Event Sandbox Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Webhook Event Tester</h3>
+                            <p class="card-subtitle">Fire sample comment events to test matching, deduplication & deletion</p>
+                        </div>
+                    </div>
+                    <div class="sandbox-actions">
+                        <button class="btn btn-outline btn-sm" id="btn-quick-comment">
+                            💬 Comment "PRICE please"
+                        </button>
+                        <button class="btn btn-outline btn-sm" id="btn-quick-duplicate">
+                            🔁 Duplicate Same Event
+                        </button>
+                        <button class="btn btn-outline btn-sm" id="btn-quick-delete">
+                            🗑️ Delete Comment Event
+                        </button>
+                    </div>
+                    <div class="sandbox-result" id="sandbox-result">
+                        Ready to simulate webhook events.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Live Queue & Event Feed -->
+            <div class="col-right">
+                <!-- Rate Limiter Monitor -->
+                <div class="card rate-limit-card">
+                    <div class="rate-limit-inner">
+                        <div class="rl-info">
+                            <span class="rl-title">Rate Limiter Status (Mock API: 10 req / 60s)</span>
+                            <span class="rl-desc" id="rl-desc">0 / 10 calls in window</span>
+                        </div>
+                        <div class="rl-meter">
+                            <div class="rl-bar" id="rl-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DM Queue & Reconciliation Monitor -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Live DM Queue & Reconciliation</h3>
+                            <p class="card-subtitle">Watch state transitions: <span class="mono">queued ➔ sending ➔ polling ➔ delivered</span></p>
+                        </div>
+                        <button class="btn btn-ghost btn-sm" id="btn-refresh-queue">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                        </button>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Recipient</th>
+                                    <th>Status</th>
+                                    <th>Attempts</th>
+                                    <th>DM ID / Info</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="queue-table-body">
+                                <tr><td colspan="5" class="empty-state">No DMs currently in queue.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Ingested Webhooks Log -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Ingested Webhook Events</h3>
+                            <p class="card-subtitle">Real-time incoming stream from PseudoGram</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Event ID</th>
+                                    <th>Type</th>
+                                    <th>User</th>
+                                    <th>Text</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody id="events-table-body">
+                                <tr><td colspan="5" class="empty-state">No events received yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Settings / Keygen Modal -->
+    <div class="modal-backdrop" id="settings-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>API Configuration & Credentials</h3>
+                <button class="btn-close" id="btn-close-settings">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="cfg-api-key">PseudoGram API Key (X-API-Key)</label>
+                    <input type="text" id="cfg-api-key" placeholder="Paste your API key here">
+                </div>
+                <div class="form-group">
+                    <label for="cfg-pseudogram-url">PseudoGram Base URL</label>
+                    <input type="text" id="cfg-pseudogram-url" value="https://pseudogram-api.onrender.com">
+                </div>
+                <div class="form-checkbox">
+                    <input type="checkbox" id="cfg-verify-sig" checked>
+                    <label for="cfg-verify-sig">Verify HMAC-SHA256 Signatures on <span class="mono">POST /webhook</span></label>
+                </div>
+
+                <hr class="divider">
+
+                <h4>Don't have an API Key?</h4>
+                <p class="text-muted text-sm">Apply and fetch your API key directly below:</p>
+                <div class="apply-box">
+                    <div class="form-row">
+                        <input type="text" id="apply-name" placeholder="Full Name" class="input-sm">
+                        <input type="email" id="apply-email" placeholder="Email" class="input-sm">
+                    </div>
+                    <div class="form-row">
+                        <input type="text" id="apply-phone" placeholder="Phone (+91...)" class="input-sm">
+                        <input type="text" id="apply-linkedin" placeholder="LinkedIn URL" class="input-sm">
+                    </div>
+                    <div class="modal-actions-row">
+                        <button class="btn btn-outline btn-sm" id="btn-apply-key">1. Apply for Key</button>
+                        <button class="btn btn-outline btn-sm" id="btn-get-key">2. Fetch Keygen</button>
+                    </div>
+                </div>
+                <div id="keygen-msg" class="keygen-msg"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="btn-save-settings">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simulation Modal -->
+    <div class="modal-backdrop" id="simulate-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Run Stress Test Simulation</h3>
+                <button class="btn-close" id="btn-close-simulate">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted text-sm">
+                    Fires a burst of comment events (e.g. 500 events over 10 seconds) from the PseudoGram mock API to your deployed webhook URL.
+                </p>
+                <div class="form-group">
+                    <label for="sim-webhook-url">Your Webhook URL</label>
+                    <input type="text" id="sim-webhook-url" placeholder="https://your-domain.ngrok-free.app/webhook or http://localhost:8000/webhook">
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="sim-count">Event Count</label>
+                        <input type="number" id="sim-count" value="500">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="sim-duration">Duration (Seconds)</label>
+                        <input type="number" id="sim-duration" value="10">
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" id="btn-start-simulation">
+                    🚀 Launch Simulation
+                </button>
+                <div id="sim-result-box" class="sim-result-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
